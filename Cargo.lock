@@ -553,7 +553,7 @@ dependencies = [
 [[package]]
 name = "zf-zebrachaos"
 version = "0.0.1"
-source = "git+https://github.com/zebrafactory/zebrachaos.git?branch=main#19e90ed49c31977d09053fd0c1d05780472c0c08"
+source = "git+https://github.com/zebrafactory/zebrachaos.git?branch=main#20f257a8476e6a808575cabd403f7cc914ec4183"
 dependencies = [
  "arrayvec",
  "blake2",

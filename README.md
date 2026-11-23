@@ -16,14 +16,16 @@ In short, ZebraChain:
 * Changes the keypairs at every signature by including the public key used to sign the current
 block and the hash of the public key that will be used to sign the next block
 
-This is a pre-release crate. The API is still being finalized. The 0.0.x releases make no API commitments, nor any
-commits to the protocol.
+The 0.0.x releases make no API commitments, nor any commits to the protocol.
 
 However, the dust is settling quickly and it's a perfect time to jump in and start building
 experimental applications on top of ZebraChain! If you are interested, please jump in and help!
 Feedback and pull requests welcome!
 
 See the [Quickstart](https://docs.rs/zf-zebrachain/latest/zf_zebrachain/#-quickstart) for an overview of the API.
+
+In combination with [ZebraChaos](https://github.com/zebrafactory/zebrachaos), ZebraChain aims to improve the supply
+chain security of software build and delivery systems.
 
 ## ⚠️ Security Warning
 

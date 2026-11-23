@@ -5,7 +5,7 @@ use crate::{Hash, PermissionError};
 use core::ops::Range;
 use std::collections::HashSet;
 use std::time::SystemTime;
-use zf_zebrachaos::{MutObject, ObjectError};
+use zf_zebrachaos::{MutObject, ObjectError, ObjectReader};
 
 const TIME_RANGE: Range<usize> = 0..TIME;
 const STATE_HASH_RANGE: Range<usize> = TIME..TIME + DIGEST;
