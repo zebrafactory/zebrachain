@@ -4,8 +4,11 @@
 [![Docs][docs-image]][docs-link]
 [![Build Status](https://github.com/zebrafactory/zebrachain/actions/workflows/rust.yml/badge.svg)](https://github.com/zebrafactory/zebrachain/actions)
 
-ZebraChain is a logged, quantum safe signing protocol designed to replace the long lived asymmetric
-key pairs used to sign software releases (and to sign other super important stuff).
+ZebraChain is a logged, quantum safe signing protocol that automatically rotates the keys at every
+signature.
+
+It is designed to replace the long lived asymmetric key pairs used to sign software releases (and to sign
+other super important stuff).
 
 In short, ZebraChain:
 
