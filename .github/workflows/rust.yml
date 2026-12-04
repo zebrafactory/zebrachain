@@ -36,3 +36,11 @@ jobs:
         run: cargo test --verbose --release
       - name: Run example
         run: cargo run --example sign-some --release
+      - name: Upload files on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+            name: failed-job-files
+            path: |
+            /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hybrid-array-0.4.15/rustc-ice-2026-12-03T23_39_17-901.txt
+            target/
