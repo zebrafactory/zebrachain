@@ -5,7 +5,7 @@ use crate::{Hash, PermissionError};
 use core::ops::Range;
 use std::collections::HashSet;
 use std::time::SystemTime;
-use zf_zebrachaos::{MutObject, ObjectError, ObjectReader};
+use zf_zebrachaos::{ChaosError, MutObject, ObjectReader};
 
 const TIME_RANGE: Range<usize> = 0..TIME;
 const STATE_HASH_RANGE: Range<usize> = TIME..TIME + DIGEST;
@@ -148,9 +148,9 @@ impl Permission {
     }
 
     /// Write permessions into a [MutObject].
-    pub fn write_to_object(&self, obj: &mut MutObject) -> Result<(), ObjectError> {
+    pub fn write_to_object(&self, obj: &mut MutObject) -> Result<(), ChaosError> {
         if self.chains.is_empty() || self.needed_size() > obj.remaining() {
-            Err(ObjectError::DataLenBounds)
+            Err(ChaosError::DataLenBounds(0))
         } else {
             let mut chains = Vec::from_iter(&self.chains);
             chains.sort();
@@ -377,7 +377,7 @@ mod tests {
             let mut obj = MutObject::new(Kind::Control, &mut buf);
             assert_eq!(
                 perm.write_to_object(&mut obj).unwrap_err(),
-                ObjectError::DataLenBounds
+                ChaosError::DataLenBounds(0)
             );
             assert_eq!(obj.remaining(), DATA_MAX_LEN);
         }
@@ -406,7 +406,7 @@ mod tests {
             let mut obj = MutObject::new(Kind::Control, &mut buf);
             assert_eq!(
                 perm.write_to_object(&mut obj).unwrap_err(),
-                ObjectError::DataLenBounds
+                ChaosError::DataLenBounds(0)
             );
             assert_eq!(obj.remaining(), DATA_MAX_LEN);
         }

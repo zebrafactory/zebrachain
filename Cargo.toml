@@ -12,14 +12,14 @@ repository = "https://github.com/zebrafactory/zebrachain"
 keywords = ["pqc", "awesomeness"]
 categories = ["cryptography"]
 edition = "2024"
-rust-version = "1.100"
+rust-version = "1.100.1"
 
 [dependencies]
 argon2 = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"] }
 blake2 = "0.11.0"
 chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc"] }
 ed25519-dalek = "3.0.0"
-getrandom = "0.4.3"
+getrandom = "0.4.4"
 hex-literal = "1.1.0"
 ml-dsa = { version = "0.1.2", default-features = false, features = ["zeroize"] }
 slh-dsa = { version = "0.2.0", default-features = false, features = ["zeroize"] }
