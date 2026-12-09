@@ -1,7 +1,3 @@
-//! Errors, yo!
-
-use std::io;
-
 /// Error conditions hit when validating a [Block][crate::block::Block].
 #[derive(Debug, PartialEq)]
 pub enum BlockError {
@@ -30,10 +26,9 @@ pub enum BlockError {
     FirstBlock,
 }
 
-impl BlockError {
-    /// Consume instance and use as inner value for `io::Error`.
-    pub fn into_io_error(self) -> io::Error {
-        io::Error::other(self)
+impl Into<std::io::Error> for BlockError {
+    fn into(self) -> std::io::Error {
+        std::io::Error::other(self)
     }
 }
 
@@ -73,10 +68,9 @@ pub enum SecretBlockError {
     ChainHeader,
 }
 
-impl SecretBlockError {
-    /// Consume instance and use as inner value for `io::Error`.
-    pub fn into_io_error(self) -> io::Error {
-        io::Error::other(self)
+impl Into<std::io::Error> for SecretBlockError {
+    fn into(self) -> std::io::Error {
+        std::io::Error::other(self)
     }
 }
 
@@ -99,10 +93,11 @@ impl EntropyError {
     pub fn new(inner: getrandom::Error) -> Self {
         Self { inner }
     }
+}
 
-    /// Consume instance and use as inner value for `io::Error`.
-    pub fn into_io_error(self) -> io::Error {
-        io::Error::other(self)
+impl Into<std::io::Error> for EntropyError {
+    fn into(self) -> std::io::Error {
+        std::io::Error::other(self)
     }
 }
 
@@ -130,10 +125,9 @@ pub enum PermissionError {
     Duplicate,
 }
 
-impl PermissionError {
-    /// Consume instance and use as inner value for `io::Error`.
-    pub fn into_io_error(self) -> io::Error {
-        io::Error::other(self)
+impl Into<std::io::Error> for PermissionError {
+    fn into(self) -> std::io::Error {
+        std::io::Error::other(self)
     }
 }
 

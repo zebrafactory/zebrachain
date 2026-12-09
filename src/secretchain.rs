@@ -110,7 +110,7 @@ impl SecretChain {
         file.read_exact(&mut buf)?;
         let header = match SecretChainHeader::from_buf(&buf) {
             Ok(header) => header,
-            Err(err) => return Err(err.into_io_error()),
+            Err(err) => return Err(err.into()),
         };
         let chain_secret = header.derive_chain_secret(chain_hash, password);
 
@@ -119,7 +119,7 @@ impl SecretChain {
             file.read_exact(block.as_mut_read_buf())?;
             match block.from_index(&chain_secret, 0) {
                 Ok(state) => state,
-                Err(err) => return Err(err.into_io_error()),
+                Err(err) => return Err(err.into()),
             }
         };
         let first_block_hash = tail.block_hash;
@@ -134,7 +134,7 @@ impl SecretChain {
                     let block = SecretBlock::new(&mut buf);
                     tail = match block.from_previous(&chain_secret, &tail) {
                         Ok(state) => state,
-                        Err(secret_block_err) => return Err(secret_block_err.into_io_error()),
+                        Err(secret_block_err) => return Err(secret_block_err.into()),
                     };
                 }
                 Err(err) => return Err(err),
@@ -244,7 +244,7 @@ impl SecretChainIter {
                 self.tail = Some(state.clone());
                 Ok(state)
             }
-            Err(err) => Err(err.into_io_error()),
+            Err(err) => Err(err.into()),
         }
     }
 }
