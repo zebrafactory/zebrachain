@@ -83,7 +83,6 @@ dependencies = [
  "cfg-if",
  "cipher",
  "cpufeatures",
- "rand_core",
 ]
 
 [[package]]
@@ -234,7 +233,6 @@ dependencies = [
  "cfg-if",
  "libc",
  "r-efi",
- "rand_core",
 ]
 
 [[package]]
@@ -390,17 +388,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
-name = "rand"
-version = "0.10.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7"
-dependencies = [
- "chacha20",
- "getrandom",
- "rand_core",
-]
-
-[[package]]
 name = "rand_core"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -469,7 +456,7 @@ dependencies = [
 [[package]]
 name = "slh-dsa"
 version = "0.2.0"
-source = "git+https://github.com/RustCrypto/signatures.git?branch=master#7100a82403fba0cb920ae293ef53601aa75925a6"
+source = "git+https://github.com/RustCrypto/signatures.git?branch=master#9095eaaf52380c90f71e6779c881a787a10907fb"
 dependencies = [
  "ctutils",
  "digest",
@@ -611,7 +598,6 @@ dependencies = [
  "getrandom",
  "hex-literal",
  "ml-dsa",
- "rand",
  "slh-dsa",
  "subtle",
  "tempfile",
@@ -622,7 +608,7 @@ dependencies = [
 [[package]]
 name = "zf-zebrachaos"
 version = "0.0.1"
-source = "git+https://github.com/zebrafactory/zebrachaos.git?branch=main#67fb14dad393b2a6b2196ce26f3a71b68e81036d"
+source = "git+https://github.com/zebrafactory/zebrachaos.git?branch=main#edde639c17be4aa22b40a72d627e0ee11553f641"
 dependencies = [
  "arrayvec",
  "blake2",

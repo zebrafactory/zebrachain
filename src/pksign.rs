@@ -20,8 +20,11 @@ fn build_mldsa_keypair(secret: SubSecret256) -> ml_dsa::SigningKey<MlDsa44> {
 fn build_slhdsa_keypair(secret: SubSecret256) -> slh_dsa::SigningKey<Shake128s> {
     // FIXME: What is the equivalent of ml_dsa::SiginingKey::<P>::from_seed()?
     // See https://github.com/RustCrypto/signatures/issues/1526
-    let mut rng = rand::rng();
-    slh_dsa::SigningKey::<Shake128s>::new(&mut rng)
+    slh_dsa::SigningKey::<Shake128s>::slh_keygen_internal(
+        secret.as_bytes(),
+        secret.as_bytes(),
+        secret.as_bytes(),
+    )
 }
 
 struct KeyPair {
