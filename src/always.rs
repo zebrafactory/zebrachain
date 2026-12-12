@@ -162,9 +162,6 @@ pub(crate) static CONTEXT_ML_DSA: &[u8; CONTEXT] = &hex!(
     "8e0586f64a7d87360bd1898745f9e8e367b9d8b292c717d915f61f9eac1599b117d957dc5458bfb2f4bdfc69fafd1bfe"
 );
 
-pub(crate) static CONTEXT_SLH_DSA: &[u8; CONTEXT] = &hex!(
-    "cc0e4c5cfb7b96141b7dbe4f86b8181b0570a8199543ba9de4eba8fbed37d155b94ec48f32a279510edd31acec3b7968"
-);
 pub(crate) static CONTEXT_SLH_DSA_SK_SEED: &[u8; CONTEXT] = &hex!(
     "a3afa09e82995b1a0bd45f2006e9a01499b9d0e236fecf7433687994e0f5a9742907f76f36ae12189ac4c09b05a2ac56"
 );
