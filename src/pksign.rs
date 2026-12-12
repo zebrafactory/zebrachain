@@ -9,12 +9,14 @@ use ml_dsa::{
 use slh_dsa::{self, Shake256s};
 use zeroize::Zeroize;
 
-fn build_ed25519_keypair(secret: SubSecret256) -> ed25519_dalek::SigningKey {
-    ed25519_dalek::SigningKey::from_bytes(secret.as_bytes())
+fn build_ed25519_keypair(secret: &Secret, block_index: u64) -> ed25519_dalek::SigningKey {
+    let seed = secret.derive_sub_secret_256(block_index, CONTEXT_ED25519);
+    ed25519_dalek::SigningKey::from_bytes(seed.as_bytes())
 }
 
-fn build_mldsa_keypair(secret: SubSecret256) -> ml_dsa::SigningKey<MlDsa44> {
-    SigningKey::<MlDsa44>::from_seed(secret.as_bytes().into())
+fn build_ml_dsa_keypair(secret: &Secret, block_index: u64) -> ml_dsa::SigningKey<MlDsa44> {
+    let seed = secret.derive_sub_secret_256(block_index, CONTEXT_ML_DSA);
+    SigningKey::<MlDsa44>::from_seed(seed.as_bytes().into())
 }
 
 fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningKey<Shake256s> {
@@ -49,12 +51,9 @@ impl KeyPair {
         //
         // Defense in depth, yo. Also, a central design theme in ZebraChain is, "Don't reuse shit,
         // ever".
-        let key1 = secret.derive_sub_secret_256(block_index, CONTEXT_ED25519);
-        let key2 = secret.derive_sub_secret_256(block_index, CONTEXT_ML_DSA);
-        assert_ne!(key1, key2); // Does constant time compare
         Self {
-            ed25519: build_ed25519_keypair(key1),
-            mldsa: build_mldsa_keypair(key2),
+            ed25519: build_ed25519_keypair(secret, block_index),
+            mldsa: build_ml_dsa_keypair(secret, block_index),
         }
     }
 
@@ -183,25 +182,44 @@ mod tests {
 
     #[test]
     fn test_build_ed25519_keypair() {
-        let subsecret = SubSecret256::from_bytes([69; 32]);
-        let key = build_ed25519_keypair(subsecret);
+        let secret = Secret::from_bytes([69; SECRET]);
+        let key = build_ed25519_keypair(&secret, 0);
         assert_eq!(
             Hash::compute(key.verifying_key().as_bytes()),
             Hash::from_z32(
-                b"QKYAO7UWYFZPETURPCIFXU7GDWAEU6JNCHOYCIHZKMGDE5SAP5IAQATGNYP9RF77KZKGIQEB"
+                b"VSG68HRIZOYYTXFLRF9QKF9MEHGWRQSY67OWLM8GCGS4T7B5PCK696RYP6XAH69HDM4DEXZD"
+            )
+            .unwrap()
+        );
+
+        let key = build_ed25519_keypair(&secret, 1);
+        assert_eq!(
+            Hash::compute(key.verifying_key().as_bytes()),
+            Hash::from_z32(
+                b"SLPPWVBNK7HPM4QG59YYJD7JW6XQSZ6UQDCIXCESL6HLDDB76TWHMEMA4TD9UO5N95L7X7GA"
             )
             .unwrap()
         );
     }
 
     #[test]
-    fn test_build_mldsa_keypair() {
-        let subsecret = SubSecret256::from_bytes([69; 32]);
-        let key = build_mldsa_keypair(subsecret);
+    fn test_build_ml_dsa_keypair() {
+        let secret = Secret::from_bytes([69; SECRET]);
+
+        let key0 = build_ml_dsa_keypair(&secret, 0);
         assert_eq!(
-            Hash::compute(key.verifying_key().encode().as_slice()),
+            Hash::compute(key0.verifying_key().encode().as_slice()),
             Hash::from_z32(
-                b"LXP8RYENBNBEB4KE6T7L8MW8F8R5KODJHG94GYHA5BTRY4SX7SLL6TJUCY69B8ZQVMJMPFLS"
+                b"5NE88TQG6PYDZB5FIMN967CQ6ZMIFUVM74FMKKHNOCWFCAOZDBLN9GVD6B4ZMSHNTIIJ4I4L"
+            )
+            .unwrap()
+        );
+
+        let key1 = build_ml_dsa_keypair(&secret, 1);
+        assert_eq!(
+            Hash::compute(key1.verifying_key().encode().as_slice()),
+            Hash::from_z32(
+                b"QYHK6ZNWUPF5W5DHBP5DOKL857K6QMBKJDZS6OIH8PYBFPI6TYLZLYALOOBJHKCLSYEHOGUS"
             )
             .unwrap()
         );
@@ -209,7 +227,7 @@ mod tests {
 
     #[test]
     fn test_build_slh_dsa_keypair() {
-        let secret = Secret::from_bytes([69; 48]);
+        let secret = Secret::from_bytes([69; SECRET]);
 
         let key0 = build_slh_dsa_keypair(&secret, 0);
         assert_eq!(
