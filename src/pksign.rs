@@ -6,7 +6,7 @@ use ml_dsa::{
     MlDsa44, SigningKey,
     signature::{Keypair, Signer},
 };
-use slh_dsa::{self, Shake128s};
+use slh_dsa::{self, Shake256s};
 use zeroize::Zeroize;
 
 fn build_ed25519_keypair(secret: SubSecret256) -> ed25519_dalek::SigningKey {
@@ -17,13 +17,19 @@ fn build_mldsa_keypair(secret: SubSecret256) -> ml_dsa::SigningKey<MlDsa44> {
     SigningKey::<MlDsa44>::from_seed(secret.as_bytes().into())
 }
 
-fn build_slhdsa_keypair(secret: SubSecret256) -> slh_dsa::SigningKey<Shake128s> {
+fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningKey<Shake256s> {
+    let sk_seed = secret.derive_sub_secret_256(block_index, CONTEXT_SLH_DSA_SK_SEED);
+    let sk_prf = secret.derive_sub_secret_256(block_index, CONTEXT_SLH_DSA_SK_PRF);
+    let pk_seed = secret.derive_sub_secret_256(block_index, CONTEXT_SLH_DSA_PK_SEED);
+    assert_ne!(sk_seed, sk_prf);
+    assert_ne!(sk_seed, pk_seed);
+    assert_ne!(sk_prf, pk_seed);
     // FIXME: What is the equivalent of ml_dsa::SiginingKey::<P>::from_seed()?
     // See https://github.com/RustCrypto/signatures/issues/1526
-    slh_dsa::SigningKey::<Shake128s>::slh_keygen_internal(
-        secret.as_bytes(),
-        secret.as_bytes(),
-        secret.as_bytes(),
+    slh_dsa::SigningKey::<Shake256s>::slh_keygen_internal(
+        sk_seed.as_bytes(),
+        sk_prf.as_bytes(),
+        pk_seed.as_bytes(),
     )
 }
 
@@ -196,6 +202,29 @@ mod tests {
             Hash::compute(key.verifying_key().encode().as_slice()),
             Hash::from_z32(
                 b"LXP8RYENBNBEB4KE6T7L8MW8F8R5KODJHG94GYHA5BTRY4SX7SLL6TJUCY69B8ZQVMJMPFLS"
+            )
+            .unwrap()
+        );
+    }
+
+    #[test]
+    fn test_build_slh_dsa_keypair() {
+        let secret = Secret::from_bytes([69; 48]);
+
+        let key0 = build_slh_dsa_keypair(&secret, 0);
+        assert_eq!(
+            Hash::compute(&key0.verifying_key().to_bytes()),
+            Hash::from_z32(
+                b"LTXC9HG6W7L4XYO5CJQ84URK64UT59QG7ELDR4TO7TYVJ4AF9J4EOBD859QZ4VJYMNS4NJLE"
+            )
+            .unwrap()
+        );
+
+        let key1 = build_slh_dsa_keypair(&secret, 1);
+        assert_eq!(
+            Hash::compute(&key1.verifying_key().to_bytes()),
+            Hash::from_z32(
+                b"ZAZQLP98UYUXETPI7S9YUP5NFNOR6OT4IDGK86ON5UE7AO66DCSSB5IWFYEYTT4YXF9WC7QV"
             )
             .unwrap()
         );

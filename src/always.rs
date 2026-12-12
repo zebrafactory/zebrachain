@@ -153,14 +153,28 @@ pub(crate) static CONTEXT_SECRET: &[u8; CONTEXT] = &hex!(
 pub(crate) static CONTEXT_SECRET_NEXT: &[u8; CONTEXT] = &hex!(
     "5d4daadccb9519789aaaceab0586cc225016569aa0fa81028728f6bd24822cd45844d1d0c902ea0b2830202037f0d475"
 );
+
 pub(crate) static CONTEXT_ED25519: &[u8; CONTEXT] = &hex!(
     "34b6e6e4457630b111cba14c35d6586cbebd70a1b41aa87b89bb9bc2443d7b8d480d2e60e8427b662d72f72b8f603325"
 );
+
 pub(crate) static CONTEXT_ML_DSA: &[u8; CONTEXT] = &hex!(
     "8e0586f64a7d87360bd1898745f9e8e367b9d8b292c717d915f61f9eac1599b117d957dc5458bfb2f4bdfc69fafd1bfe"
 );
-//pub(crate) static CONTEXT_SLH_DSA: &[u8; CONTEXT] =
-//    &hex!("1ce7f9e27feffbb8d02bb00906d27ccb90614c35c7b9b3c2cff8e7ce8ef8f19e7df3b3f3140cf009fbee85e2b19ec77c");
+
+pub(crate) static CONTEXT_SLH_DSA: &[u8; CONTEXT] = &hex!(
+    "cc0e4c5cfb7b96141b7dbe4f86b8181b0570a8199543ba9de4eba8fbed37d155b94ec48f32a279510edd31acec3b7968"
+);
+pub(crate) static CONTEXT_SLH_DSA_SK_SEED: &[u8; CONTEXT] = &hex!(
+    "a3afa09e82995b1a0bd45f2006e9a01499b9d0e236fecf7433687994e0f5a9742907f76f36ae12189ac4c09b05a2ac56"
+);
+pub(crate) static CONTEXT_SLH_DSA_SK_PRF: &[u8; CONTEXT] = &hex!(
+    "44f0c4e050c18e94ab68e52884ee6e45fb6a571d5e8bfcf75bd9524f9ba2a01e9a0aa77c8c67bdf0561136c82b44f5d3"
+);
+pub(crate) static CONTEXT_SLH_DSA_PK_SEED: &[u8; CONTEXT] = &hex!(
+    "da61705240e025d1a76b7fe7d81f6360d948110dcc2fffd69b9007d166d98db2222930789f3c92882630f0094f8c9928"
+);
+
 pub(crate) static CONTEXT_CHAIN_SALT: &[u8; CONTEXT] = &hex!(
     "1ed15c558923eea0d39e21e29142a8837a215e7cf63d6cb88c3caefb4a31ef91c0f2f6489b2c7f9ad80b95458f0fefad"
 );
@@ -173,8 +187,8 @@ pub(crate) static CONTEXT_BLOCK_NONCE: &[u8; CONTEXT] = &hex!(
 
 pub(crate) static SIGNING_CXT_ML_DSA: &[u8; 32] =
     &hex!("270973c068ca5b0188c0e0b89f286d1a8c6a3b3c176aa07b3ae3a519fd65032f");
-//pub(crate) static SIGNING_CXT_SLH_DSA: &[u8] =
-//    b"b71cd1500453530f76d0a4e47863c69bb4842a42ba088532d58d11c149489853";
+pub(crate) static SIGNING_CXT_SLH_DSA: &[u8; 32] =
+    &hex!("b71cd1500453530f76d0a4e47863c69bb4842a42ba088532d58d11c149489853");
 
 #[inline]
 pub(crate) fn get_u64(buf: &[u8], range: Range<usize>) -> u64 {
