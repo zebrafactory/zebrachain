@@ -28,23 +28,36 @@ pub(crate) const SIG_ED25519: usize = 64;
 // multiple signatures were made per keypair, we'd probably want to use ML-DSA-65).
 
 // ML-DSA-44
-pub(crate) const PUB_MLDSA: usize = 1312;
-pub(crate) const SIG_MLDSA: usize = 2420;
+pub(crate) const PUB_ML_DSA: usize = 1312;
+pub(crate) const SIG_ML_DSA: usize = 2420;
+
+// SLH-DSA 192f (Sha2 and Shake)
+pub(crate) const PUB_SLH_DSA: usize = 48;
+pub(crate) const SIG_SLH_DSA: usize = 35664;
 
 // FIXME: once the protocol is configurable, we will support 65 also.
 // ML-DSA-65
-//pub(crate) const PUB_MLDSA: usize = 1952;
-//pub(crate) const SIG_MLDSA: usize = 3309;
+//pub(crate) const PUB_ML_DSA: usize = 1952;
+//pub(crate) const SIG_ML_DSA: usize = 3309;
 
 // FIXME: once the protocol is configurable, we will support 87 also... but for now, too big!
 // ML-DSA-87
-//pub(crate) const PUB_MLDSA: usize = 2529;
-//pub(crate) const SIG_MLDSA: usize = 4627;
+//pub(crate) const PUB_ML_DSA: usize = 2529;
+//pub(crate) const SIG_ML_DSA: usize = 4627;
 
-pub(crate) const PUB_MLDSA_RANGE: Range<usize> = 0..PUB_MLDSA;
-pub(crate) const PUB_ED25519_RANGE: Range<usize> = PUB_MLDSA..PUB_MLDSA + PUB_ED25519;
-pub(crate) const SIG_MLDSA_RANGE: Range<usize> = 0..SIG_MLDSA;
-pub(crate) const SIG_ED25519_RANGE: Range<usize> = SIG_MLDSA..SIG_MLDSA + SIG_ED25519;
+// PUB_SLH_DSA || PUB_ML_DSA || PUB_ED25519
+pub(crate) const PUB_SLH_DSA_RANGE: Range<usize> = 0..PUB_SLH_DSA;
+
+pub(crate) const PUB_ML_DSA_RANGE: Range<usize> = 0..PUB_ML_DSA;
+pub(crate) const PUB_ED25519_RANGE: Range<usize> =
+    PUB_ML_DSA_RANGE.end..PUB_ML_DSA_RANGE.end + PUB_ED25519;
+
+// SIG_SLH_DSA || SIG_ML_DSA || SIG_ED25519
+pub(crate) const SIG_SLH_DSA_RANGE: Range<usize> = 0..SIG_SLH_DSA;
+
+pub(crate) const SIG_ML_DSA_RANGE: Range<usize> = 0..SIG_ML_DSA;
+pub(crate) const SIG_ED25519_RANGE: Range<usize> =
+    SIG_ML_DSA_RANGE.end..SIG_ML_DSA_RANGE.end + SIG_ED25519;
 
 /// Size of secrets (48 bytes)
 pub const SECRET: usize = 48;
@@ -53,8 +66,8 @@ pub const SECRET: usize = 48;
 pub const CONTEXT: usize = 48;
 
 pub(crate) const SEED: usize = 2 * SECRET;
-pub(crate) const SIGNATURE: usize = SIG_ED25519 + SIG_MLDSA;
-pub(crate) const PUBKEY: usize = PUB_ED25519 + PUB_MLDSA;
+pub(crate) const SIGNATURE: usize = SIG_ED25519 + SIG_ML_DSA;
+pub(crate) const PUBKEY: usize = PUB_ED25519 + PUB_ML_DSA;
 
 pub(crate) const INDEX: usize = 8;
 pub(crate) const TIME: usize = 8;

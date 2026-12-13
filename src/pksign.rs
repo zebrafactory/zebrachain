@@ -63,7 +63,10 @@ impl KeyPair {
     fn write_pubkey(&self, dst: &mut [u8]) {
         assert_eq!(dst.len(), PUBKEY);
         dst[PUB_ED25519_RANGE].copy_from_slice(self.ed25519.verifying_key().as_bytes());
-        dst[PUB_MLDSA_RANGE].copy_from_slice(self.mldsa.verifying_key().encode().as_slice());
+        dst[PUB_ML_DSA_RANGE].copy_from_slice(self.mldsa.verifying_key().encode().as_slice());
+
+        let mut dst2 = [0; PUB_SLH_DSA];
+        dst2.copy_from_slice(&self.slh_dsa.verifying_key().to_bytes());
     }
 
     /// Returns hash of public key byte representation.
@@ -95,9 +98,9 @@ impl KeyPair {
             .expanded_key()
             .sign_deterministic(block.as_signable2(), SIGNING_CTX_ML_DSA)
             .unwrap();
-        block.as_mut_signature()[SIG_MLDSA_RANGE].copy_from_slice(sig.encode().as_slice());
+        block.as_mut_signature()[SIG_ML_DSA_RANGE].copy_from_slice(sig.encode().as_slice());
 
-        let mut buf = [0; 35664];
+        let mut buf = [0; SIG_SLH_DSA];
         let sig = self
             .slh_dsa
             .try_sign_with_context(block.as_signable3(), SIGNING_CTX_SLH_DSA, None)
@@ -138,7 +141,7 @@ impl<'a> Hybrid<'a> {
     }
 
     fn as_pub_mldsa(&self) -> &[u8] {
-        &self.block.as_pubkey()[PUB_MLDSA_RANGE]
+        &self.block.as_pubkey()[PUB_ML_DSA_RANGE]
     }
 
     fn as_pub_ed25519(&self) -> &[u8] {
@@ -146,7 +149,7 @@ impl<'a> Hybrid<'a> {
     }
 
     fn as_sig_mldsa(&self) -> &[u8] {
-        &self.block.as_signature()[SIG_MLDSA_RANGE]
+        &self.block.as_signature()[SIG_ML_DSA_RANGE]
     }
 
     fn as_sig_ed25519(&self) -> &[u8] {
