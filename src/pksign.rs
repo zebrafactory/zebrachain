@@ -6,7 +6,7 @@ use ml_dsa::{
     MlDsa44, SigningKey,
     signature::{Keypair, Signer},
 };
-use slh_dsa::{self, Sha2_256f};
+use slh_dsa::{self, Sha2_192f};
 use zeroize::Zeroize;
 
 fn build_ed25519_keypair(secret: &Secret, block_index: u64) -> ed25519_dalek::SigningKey {
@@ -19,16 +19,16 @@ fn build_ml_dsa_keypair(secret: &Secret, block_index: u64) -> ml_dsa::SigningKey
     SigningKey::<MlDsa44>::from_seed(seed.as_bytes().into())
 }
 
-fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningKey<Sha2_256f> {
-    let sk_seed = secret.derive_sub_secret_256(block_index, CONTEXT_SLH_DSA_SK_SEED);
-    let sk_prf = secret.derive_sub_secret_256(block_index, CONTEXT_SLH_DSA_SK_PRF);
-    let pk_seed = secret.derive_sub_secret_256(block_index, CONTEXT_SLH_DSA_PK_SEED);
+fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningKey<Sha2_192f> {
+    let sk_seed = secret.derive_sub_secret_192(block_index, CONTEXT_SLH_DSA_SK_SEED);
+    let sk_prf = secret.derive_sub_secret_192(block_index, CONTEXT_SLH_DSA_SK_PRF);
+    let pk_seed = secret.derive_sub_secret_192(block_index, CONTEXT_SLH_DSA_PK_SEED);
     assert_ne!(sk_seed, sk_prf);
     assert_ne!(sk_seed, pk_seed);
     assert_ne!(sk_prf, pk_seed);
     // FIXME: What is the equivalent of ml_dsa::SiginingKey::<P>::from_seed()?
     // See https://github.com/RustCrypto/signatures/issues/1526
-    slh_dsa::SigningKey::<Sha2_256f>::slh_keygen_internal(
+    slh_dsa::SigningKey::<Sha2_192f>::slh_keygen_internal(
         sk_seed.as_bytes(),
         sk_prf.as_bytes(),
         pk_seed.as_bytes(),
@@ -38,7 +38,7 @@ fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningK
 struct KeyPair {
     ed25519: ed25519_dalek::SigningKey,
     mldsa: ml_dsa::SigningKey<MlDsa44>,
-    slh_dsa: slh_dsa::SigningKey<Sha2_256f>,
+    slh_dsa: slh_dsa::SigningKey<Sha2_192f>,
 }
 
 impl KeyPair {
@@ -93,9 +93,16 @@ impl KeyPair {
         let sig = self
             .mldsa
             .expanded_key()
-            .sign_deterministic(block.as_signable2(), SIGNING_CXT_ML_DSA)
+            .sign_deterministic(block.as_signable2(), SIGNING_CTX_ML_DSA)
             .unwrap();
         block.as_mut_signature()[SIG_MLDSA_RANGE].copy_from_slice(sig.encode().as_slice());
+
+        let mut buf = [0; 35664];
+        let sig = self
+            .slh_dsa
+            .try_sign_with_context(block.as_signable3(), SIGNING_CTX_SLH_DSA, None)
+            .unwrap();
+        buf.copy_from_slice(sig.to_bytes().as_slice());
     }
 }
 
@@ -151,7 +158,7 @@ impl<'a> Hybrid<'a> {
         let pubkey = ml_dsa::VerifyingKey::<MlDsa44>::decode(&pubenc);
         let sigenc = ml_dsa::EncodedSignature::<MlDsa44>::try_from(self.as_sig_mldsa()).unwrap();
         if let Some(sig) = ml_dsa::Signature::<MlDsa44>::decode(&sigenc) {
-            pubkey.verify_with_context(self.block.as_signable2(), SIGNING_CXT_ML_DSA, &sig)
+            pubkey.verify_with_context(self.block.as_signable2(), SIGNING_CTX_ML_DSA, &sig)
         } else {
             false
         }
@@ -235,7 +242,7 @@ mod tests {
         assert_eq!(
             Hash::compute(&key0.verifying_key().to_bytes()),
             Hash::from_z32(
-                b"6QT76HMKBZQKNJ54BYOJF5G9UARF7VY4BV8NQTQCZKY7YU8OHXK5QWX8CNR9ZOLLZJF74AYN"
+                b"5O6AGY95GBEEP6SW7C4JOS6GSZBBY5EHMO5KQKLRHNHEQ5TJTDOJHETFGBMG8KQOM66FDOXF"
             )
             .unwrap()
         );
@@ -244,7 +251,7 @@ mod tests {
         assert_eq!(
             Hash::compute(&key1.verifying_key().to_bytes()),
             Hash::from_z32(
-                b"LUCX6PW8LZBHWWWDAVXCH9JQ9VAA6WUGRD7FG47QJBB8VJ5FH9PT8XQIUH94ZSJYVMQK5VIF"
+                b"6L7XNQWNTND5XCGWSEEQGYW5JA646X8ZOWCK7D7ALENJRNXOS4AXJKQM5NOKBMDKLMSL6N9F"
             )
             .unwrap()
         );

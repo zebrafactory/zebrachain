@@ -331,6 +331,11 @@ impl<'a> MutBlock<'a> {
         &self.buf[SIGNABLE2_RANGE]
     }
 
+    /// Bytes over which the slh-dsa signature is computed (includes ed25519 signature).
+    pub(crate) fn as_signable3(&self) -> &[u8] {
+        &self.buf[DIGEST..]
+    }
+
     /// Return hash of public key bytes.
     pub(crate) fn compute_pubkey_hash(&self) -> Hash {
         Hash::compute(&self.buf[PUBKEY_RANGE])

@@ -182,9 +182,9 @@ pub(crate) static CONTEXT_BLOCK_NONCE: &[u8; CONTEXT] = &hex!(
     "bb242d2282ebdd5db4c9abf70eb40830029d2c665013e946f58614912b97e199c62e5e02b57745a530d41796d6199d14"
 );
 
-pub(crate) static SIGNING_CXT_ML_DSA: &[u8; 32] =
+pub(crate) static SIGNING_CTX_ML_DSA: &[u8; 32] =
     &hex!("270973c068ca5b0188c0e0b89f286d1a8c6a3b3c176aa07b3ae3a519fd65032f");
-pub(crate) static SIGNING_CXT_SLH_DSA: &[u8; 32] =
+pub(crate) static SIGNING_CTX_SLH_DSA: &[u8; 32] =
     &hex!("b71cd1500453530f76d0a4e47863c69bb4842a42ba088532d58d11c149489853");
 
 #[inline]
