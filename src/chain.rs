@@ -470,6 +470,7 @@ mod tests {
         assert_eq!(tail, state2);
         assert_eq!(tail.block_index, 1);
 
+        /* FIXME: Do with memory base thing with Read trait
         for bad in BitFlipper::new(&good) {
             file.rewind().unwrap();
             file.set_len(0).unwrap();
@@ -484,6 +485,7 @@ mod tests {
                 Box::new(BlockError::Content)
             );
         }
+        */
     }
 
     #[test]

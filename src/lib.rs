@@ -120,7 +120,9 @@ pub use always::{
 pub use block::{Block, BlockState, CheckPoint, MutBlock, sign_block};
 pub use chain::{Chain, ChainIter, ChainStore, Cursor};
 pub use errors::{BlockError, EntropyError, PermissionError, SecretBlockError};
-pub use hashing::{Hash, HexError, Secret, SubSecret, SubSecret192, SubSecret256, Zbase32Error};
+pub use hashing::{
+    Hash, HexError, Secret, SubSecret, SubSecret128, SubSecret192, SubSecret256, Zbase32Error,
+};
 pub use ownedblock::{MutOwnedBlock, OwnedBlockState};
 pub use ownedchain::{OwnedChain, OwnedChainStore};
 pub use payload::{Payload, Permission};

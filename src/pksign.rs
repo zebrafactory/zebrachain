@@ -6,7 +6,7 @@ use ml_dsa::{
     MlDsa44, SigningKey,
     signature::{Keypair, Signer},
 };
-use slh_dsa::{self, Sha2_192f};
+use slh_dsa::{self, Sha2_128f};
 use zeroize::Zeroize;
 
 fn build_ed25519_keypair(secret: &Secret, block_index: u64) -> ed25519_dalek::SigningKey {
@@ -19,16 +19,16 @@ fn build_ml_dsa_keypair(secret: &Secret, block_index: u64) -> ml_dsa::SigningKey
     SigningKey::<MlDsa44>::from_seed(seed.as_bytes().into())
 }
 
-fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningKey<Sha2_192f> {
-    let sk_seed = secret.derive_sub_secret_192(block_index, CONTEXT_SLH_DSA_SK_SEED);
-    let sk_prf = secret.derive_sub_secret_192(block_index, CONTEXT_SLH_DSA_SK_PRF);
-    let pk_seed = secret.derive_sub_secret_192(block_index, CONTEXT_SLH_DSA_PK_SEED);
+fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningKey<Sha2_128f> {
+    let sk_seed = secret.derive_sub_secret_128(block_index, CONTEXT_SLH_DSA_SK_SEED);
+    let sk_prf = secret.derive_sub_secret_128(block_index, CONTEXT_SLH_DSA_SK_PRF);
+    let pk_seed = secret.derive_sub_secret_128(block_index, CONTEXT_SLH_DSA_PK_SEED);
     assert_ne!(sk_seed, sk_prf);
     assert_ne!(sk_seed, pk_seed);
     assert_ne!(sk_prf, pk_seed);
     // FIXME: What is the equivalent of ml_dsa::SiginingKey::<P>::from_seed()?
     // See https://github.com/RustCrypto/signatures/issues/1526
-    slh_dsa::SigningKey::<Sha2_192f>::slh_keygen_internal(
+    slh_dsa::SigningKey::<Sha2_128f>::slh_keygen_internal(
         sk_seed.as_bytes(),
         sk_prf.as_bytes(),
         pk_seed.as_bytes(),
@@ -38,7 +38,7 @@ fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningK
 struct KeyPair {
     ed25519: ed25519_dalek::SigningKey,
     mldsa: ml_dsa::SigningKey<MlDsa44>,
-    slh_dsa: slh_dsa::SigningKey<Sha2_192f>,
+    slh_dsa: slh_dsa::SigningKey<Sha2_128f>,
 }
 
 impl KeyPair {
@@ -64,9 +64,7 @@ impl KeyPair {
         assert_eq!(dst.len(), PUBKEY);
         dst[PUB_ED25519_RANGE].copy_from_slice(self.ed25519.verifying_key().as_bytes());
         dst[PUB_ML_DSA_RANGE].copy_from_slice(self.mldsa.verifying_key().encode().as_slice());
-
-        let mut dst2 = [0; PUB_SLH_DSA];
-        dst2.copy_from_slice(&self.slh_dsa.verifying_key().to_bytes());
+        dst[PUB_SLH_DSA_RANGE].copy_from_slice(&self.slh_dsa.verifying_key().to_bytes());
     }
 
     /// Returns hash of public key byte representation.
@@ -100,12 +98,11 @@ impl KeyPair {
             .unwrap();
         block.as_mut_signature()[SIG_ML_DSA_RANGE].copy_from_slice(sig.encode().as_slice());
 
-        let mut buf = [0; SIG_SLH_DSA];
         let sig = self
             .slh_dsa
             .try_sign_with_context(block.as_signable3(), SIGNING_CTX_SLH_DSA, None)
             .unwrap();
-        buf.copy_from_slice(sig.to_bytes().as_slice());
+        block.as_mut_signature()[SIG_SLH_DSA_RANGE].copy_from_slice(sig.to_bytes().as_slice());
     }
 }
 
@@ -140,6 +137,10 @@ impl<'a> Hybrid<'a> {
         Self { block }
     }
 
+    fn as_pub_slhdsa(&self) -> &[u8] {
+        &self.block.as_pubkey()[PUB_SLH_DSA_RANGE]
+    }
+
     fn as_pub_mldsa(&self) -> &[u8] {
         &self.block.as_pubkey()[PUB_ML_DSA_RANGE]
     }
@@ -148,12 +149,34 @@ impl<'a> Hybrid<'a> {
         &self.block.as_pubkey()[PUB_ED25519_RANGE]
     }
 
+    fn as_sig_slhdsa(&self) -> &[u8] {
+        &self.block.as_signature()[SIG_SLH_DSA_RANGE]
+    }
+
     fn as_sig_mldsa(&self) -> &[u8] {
         &self.block.as_signature()[SIG_ML_DSA_RANGE]
     }
 
     fn as_sig_ed25519(&self) -> &[u8] {
         &self.block.as_signature()[SIG_ED25519_RANGE]
+    }
+
+    fn verify_slhdsa(&self) -> bool {
+        let pubkey = slh_dsa::VerifyingKey::<Sha2_128f>::try_from(self.as_pub_slhdsa()).unwrap();
+        let sig = slh_dsa::Signature::<Sha2_128f>::try_from(self.as_sig_slhdsa()).unwrap();
+        pubkey
+            .try_verify_with_context(self.block.as_signable3(), SIGNING_CTX_SLH_DSA, &sig)
+            .is_ok()
+        /*
+        let pubenc = ml_dsa::EncodedVerifyingKey::<MlDsa44>::try_from(self.as_pub_mldsa()).unwrap();
+        let pubkey = ml_dsa::VerifyingKey::<MlDsa44>::decode(&pubenc);
+        let sigenc = ml_dsa::EncodedSignature::<MlDsa44>::try_from(self.as_sig_mldsa()).unwrap();
+        if let Some(sig) = ml_dsa::Signature::<MlDsa44>::decode(&sigenc) {
+            pubkey.verify_with_context(self.block.as_signable2(), SIGNING_CTX_ML_DSA, &sig)
+        } else {
+            false
+        }
+        */
     }
 
     fn verify_mldsa(&self) -> bool {
@@ -178,7 +201,7 @@ impl<'a> Hybrid<'a> {
     }
 
     fn verify(&self) -> bool {
-        self.verify_ed25519() && self.verify_mldsa()
+        self.verify_ed25519() && self.verify_mldsa() && self.verify_slhdsa()
     }
 }
 
@@ -245,7 +268,7 @@ mod tests {
         assert_eq!(
             Hash::compute(&key0.verifying_key().to_bytes()),
             Hash::from_z32(
-                b"5O6AGY95GBEEP6SW7C4JOS6GSZBBY5EHMO5KQKLRHNHEQ5TJTDOJHETFGBMG8KQOM66FDOXF"
+                b"VO5L5DJJUX5IS7PTIPTKJ9CJTQYJP8AMMWU4BK95YCB6TS6PJC5SVTVSNVFQMF8HGRXI4BFK"
             )
             .unwrap()
         );
@@ -254,7 +277,7 @@ mod tests {
         assert_eq!(
             Hash::compute(&key1.verifying_key().to_bytes()),
             Hash::from_z32(
-                b"6L7XNQWNTND5XCGWSEEQGYW5JA646X8ZOWCK7D7ALENJRNXOS4AXJKQM5NOKBMDKLMSL6N9F"
+                b"FMFQUUZI6FD8MFWBUEZX7DD5PMHOQ4MXYGKTBHAUZJGYPVQOXUGSJ7QGOYRJSCLLFAVLFGPO"
             )
             .unwrap()
         );
@@ -270,7 +293,7 @@ mod tests {
         assert_eq!(
             Hash::compute(&pubkey),
             Hash::from_z32(
-                b"TH6HWZU8U55WXWAJCP4C8KIDMIOOFVXEKSKEKSTOHFU68V6YQ8IVQERYBLTHQEI9887GROAX"
+                b"PZLO5ALCCH6GDV4O5NUZUICSYTKD6Y8T5TST4JIIY4OJX6EOOXV5O5EVLNUFSSB4AJ4BV84M"
             )
             .unwrap()
         );
@@ -282,7 +305,7 @@ mod tests {
         assert_eq!(
             pair.pubkey_hash(),
             Hash::from_z32(
-                b"NC6KJX8GHPTH8F47DE6ICK9A4BR4N5RMVBAFZCAVINXCWF4GCIM47D8IMNFBRA5Z4IIRLU8B"
+                b"BNZ7BDXZPZKRXXKZ85CSOU6EPH5TWUQVQ9BIAWQK46ERRBTAH9JGNZCT5BQNTECC6VU9V6LL"
             )
             .unwrap()
         );

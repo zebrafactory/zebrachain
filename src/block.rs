@@ -212,6 +212,11 @@ impl<'a> Block<'a> {
         &self.buf[SIGNABLE2_RANGE]
     }
 
+    /// Bytes over which the ml-dsa signature is computed (includes ed25519 signature).
+    pub(crate) fn as_signable3(&self) -> &[u8] {
+        &self.buf[SIGNABLE3_RANGE]
+    }
+
     /// The signature bytes (both ed25519 and ml-dsa signatures).
     pub(crate) fn as_signature(&self) -> &[u8] {
         &self.buf[SIGNATURE_RANGE]
@@ -333,7 +338,7 @@ impl<'a> MutBlock<'a> {
 
     /// Bytes over which the slh-dsa signature is computed (includes ed25519 signature).
     pub(crate) fn as_signable3(&self) -> &[u8] {
-        &self.buf[DIGEST..]
+        &self.buf[SIGNABLE3_RANGE]
     }
 
     /// Return hash of public key bytes.
@@ -548,14 +553,14 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "Need a 4069 byte slice; got 4068 bytes")]
+    #[should_panic(expected = "Need a 21189 byte slice; got 21188 bytes")]
     fn test_block_new_short_panic() {
         let buf: Vec<u8> = vec![0; BLOCK - 1];
         let _block = Block::new(&buf);
     }
 
     #[test]
-    #[should_panic(expected = "Need a 4069 byte slice; got 4070 bytes")]
+    #[should_panic(expected = "Need a 21189 byte slice; got 21190 bytes")]
     fn test_block_new_long_panic() {
         let buf: Vec<u8> = vec![0; BLOCK + 1];
         let _block = Block::new(&buf);
@@ -881,7 +886,7 @@ mod tests {
         assert_eq!(
             hash,
             Hash::from_z32(
-                b"SQMWY5GAAQPOYM6KLCVK8TTNUJRJXRTQKCF7Z4Y7KQ66I6IVQW6MFEWKTFAR6DGEKVHWY5FQ"
+                b"D9ZB4797LVNISRK4W9QFPWELYYT85TAKM9VMBUWBA46CLRO4BO84RUUJNDMYPIVQ7DIWRD7X"
             )
             .unwrap()
         );
@@ -910,7 +915,7 @@ mod tests {
         assert_eq!(
             Hash::compute(&buf),
             Hash::from_z32(
-                b"JDJCS4R469NXAVVV8EPDPAFUL4RUBZ754YQH4K4G9MMNNJG49QM9FK94JQADHWF9PXGDCFC8"
+                b"GHD9VSNET64GXWCBTWK7OBCE4W76SU5AWNQZVKBBEQLLWUOWZLVHIBTLZTNWDSVJUE6LUTIU"
             )
             .unwrap()
         );

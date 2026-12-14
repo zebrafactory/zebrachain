@@ -31,10 +31,6 @@ pub(crate) const SIG_ED25519: usize = 64;
 pub(crate) const PUB_ML_DSA: usize = 1312;
 pub(crate) const SIG_ML_DSA: usize = 2420;
 
-// SLH-DSA 192f (Sha2 and Shake)
-pub(crate) const PUB_SLH_DSA: usize = 48;
-pub(crate) const SIG_SLH_DSA: usize = 35664;
-
 // FIXME: once the protocol is configurable, we will support 65 also.
 // ML-DSA-65
 //pub(crate) const PUB_ML_DSA: usize = 1952;
@@ -45,17 +41,25 @@ pub(crate) const SIG_SLH_DSA: usize = 35664;
 //pub(crate) const PUB_ML_DSA: usize = 2529;
 //pub(crate) const SIG_ML_DSA: usize = 4627;
 
+// SLH-DSA 128f (Sha2 and Shake)
+pub(crate) const PUB_SLH_DSA: usize = 32;
+pub(crate) const SIG_SLH_DSA: usize = 17088;
+
+// SLH-DSA 192f (Sha2 and Shake)
+//pub(crate) const PUB_SLH_DSA: usize = 48;
+//pub(crate) const SIG_SLH_DSA: usize = 35664;
+
 // PUB_SLH_DSA || PUB_ML_DSA || PUB_ED25519
 pub(crate) const PUB_SLH_DSA_RANGE: Range<usize> = 0..PUB_SLH_DSA;
-
-pub(crate) const PUB_ML_DSA_RANGE: Range<usize> = 0..PUB_ML_DSA;
+pub(crate) const PUB_ML_DSA_RANGE: Range<usize> =
+    PUB_SLH_DSA_RANGE.end..PUB_SLH_DSA_RANGE.end + PUB_ML_DSA;
 pub(crate) const PUB_ED25519_RANGE: Range<usize> =
     PUB_ML_DSA_RANGE.end..PUB_ML_DSA_RANGE.end + PUB_ED25519;
 
 // SIG_SLH_DSA || SIG_ML_DSA || SIG_ED25519
 pub(crate) const SIG_SLH_DSA_RANGE: Range<usize> = 0..SIG_SLH_DSA;
-
-pub(crate) const SIG_ML_DSA_RANGE: Range<usize> = 0..SIG_ML_DSA;
+pub(crate) const SIG_ML_DSA_RANGE: Range<usize> =
+    SIG_SLH_DSA_RANGE.end..SIG_SLH_DSA_RANGE.end + SIG_ML_DSA;
 pub(crate) const SIG_ED25519_RANGE: Range<usize> =
     SIG_ML_DSA_RANGE.end..SIG_ML_DSA_RANGE.end + SIG_ED25519;
 
@@ -66,8 +70,8 @@ pub const SECRET: usize = 48;
 pub const CONTEXT: usize = 48;
 
 pub(crate) const SEED: usize = 2 * SECRET;
-pub(crate) const SIGNATURE: usize = SIG_ED25519 + SIG_ML_DSA;
-pub(crate) const PUBKEY: usize = PUB_ED25519 + PUB_ML_DSA;
+pub(crate) const SIGNATURE: usize = SIG_ED25519 + SIG_ML_DSA + SIG_SLH_DSA;
+pub(crate) const PUBKEY: usize = PUB_ED25519 + PUB_ML_DSA + PUB_SLH_DSA;
 
 pub(crate) const INDEX: usize = 8;
 pub(crate) const TIME: usize = 8;
@@ -81,6 +85,7 @@ pub const BLOCK: usize = (4 * DIGEST) + SIGNATURE + PUBKEY + PAYLOAD + INDEX;
 pub(crate) const HASHABLE_RANGE: Range<usize> = DIGEST..BLOCK;
 pub(crate) const SIGNABLE_RANGE: Range<usize> = DIGEST + SIGNATURE..BLOCK;
 pub(crate) const SIGNABLE2_RANGE: Range<usize> = SIGNABLE_RANGE.start - SIG_ED25519..BLOCK;
+pub(crate) const SIGNABLE3_RANGE: Range<usize> = SIGNABLE2_RANGE.start - SIG_ML_DSA..BLOCK;
 
 const WIRE: [usize; 8] = [
     DIGEST,    // Block hash
@@ -216,24 +221,27 @@ mod tests {
 
     #[test]
     fn test_ranges() {
-        assert_eq!(HASHABLE_RANGE, 45..4069);
-        assert_eq!(SIGNABLE_RANGE, 2529..4069);
-        assert_eq!(SIGNABLE2_RANGE, 2465..4069);
+        assert_eq!(HASHABLE_RANGE, 45..21189);
+        assert_eq!(SIGNABLE_RANGE, 19617..21189);
+        assert_eq!(SIGNABLE2_RANGE, 19553..21189);
+        assert_eq!(SIGNABLE3_RANGE, 17133..21189);
 
         assert_eq!(HASH_RANGE, 0..45);
 
-        assert_eq!(SIGNATURE_RANGE, 45..2529);
-        assert_eq!(PUBKEY_RANGE, 2529..3873);
-        assert_eq!(NEXT_PUBKEY_HASH_RANGE, 3873..3918);
+        assert_eq!(SIGNATURE_RANGE, 45..19617);
+        assert_eq!(PUBKEY_RANGE, 19617..20993);
+        assert_eq!(NEXT_PUBKEY_HASH_RANGE, 20993..21038);
 
-        assert_eq!(PAYLOAD_RANGE, 3918..3971);
+        assert_eq!(PAYLOAD_RANGE, 21038..21091);
 
-        assert_eq!(INDEX_RANGE, 3971..3979);
-        assert_eq!(CHAIN_HASH_RANGE, 3979..4024);
-        assert_eq!(PREVIOUS_HASH_RANGE, 4024..4069);
+        assert_eq!(INDEX_RANGE, 21091..21099);
+        assert_eq!(CHAIN_HASH_RANGE, 21099..21144);
+        assert_eq!(PREVIOUS_HASH_RANGE, 21144..21189);
 
         assert_eq!(HASHABLE_RANGE.end, BLOCK);
         assert_eq!(SIGNABLE_RANGE.end, BLOCK);
+        assert_eq!(SIGNABLE2_RANGE.end, BLOCK);
+        assert_eq!(SIGNABLE3_RANGE.end, BLOCK);
         assert_eq!(PREVIOUS_HASH_RANGE.end, BLOCK);
     }
 
