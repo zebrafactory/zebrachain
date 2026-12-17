@@ -296,12 +296,13 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 [[package]]
 name = "ml-dsa"
 version = "0.1.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38e28827319205698f363692c269e81a627ed8a4817b0e2e94e26a062c39614f"
+source = "git+https://github.com/RustCrypto/signatures.git?branch=master#b200d820ac0186a67fd8a067f86a0aa33329f637"
 dependencies = [
+ "cpufeatures",
  "crypto-common",
  "ctutils",
  "hybrid-array",
+ "keccak",
  "module-lattice",
  "shake",
  "signature",
