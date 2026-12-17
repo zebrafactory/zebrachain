@@ -33,9 +33,9 @@ checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "autocfg"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
+checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "base64ct"
@@ -272,12 +272,13 @@ dependencies = [
 
 [[package]]
 name = "keccak"
-version = "0.2.3"
+version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6e02f1e37c90b7e3bbc99980de74d43c7e4c926069ab6265c66237d9b1e90fa8"
+checksum = "28996985e93b439ec41d932c04b414f8cdfacc0d6b7e98814eee1fe68f1eceb8"
 dependencies = [
  "cfg-if",
  "cpufeatures",
+ "hybrid-array",
 ]
 
 [[package]]
@@ -456,12 +457,13 @@ dependencies = [
 [[package]]
 name = "slh-dsa"
 version = "0.2.0"
-source = "git+https://github.com/RustCrypto/signatures.git?branch=master#9095eaaf52380c90f71e6779c881a787a10907fb"
+source = "git+https://github.com/RustCrypto/signatures.git?branch=master#b200d820ac0186a67fd8a067f86a0aa33329f637"
 dependencies = [
  "ctutils",
  "digest",
  "hmac",
  "hybrid-array",
+ "keccak",
  "rand_core",
  "sha2",
  "shake",
