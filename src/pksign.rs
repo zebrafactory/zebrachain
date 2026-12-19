@@ -20,19 +20,8 @@ fn build_ml_dsa_keypair(secret: &Secret, block_index: u64) -> ml_dsa::SigningKey
 }
 
 fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningKey<Sha2_128f> {
-    let sk_seed = secret.derive_sub_secret_128(block_index, CONTEXT_SLH_DSA_SK_SEED);
-    let sk_prf = secret.derive_sub_secret_128(block_index, CONTEXT_SLH_DSA_SK_PRF);
-    let pk_seed = secret.derive_sub_secret_128(block_index, CONTEXT_SLH_DSA_PK_SEED);
-    assert_ne!(sk_seed, sk_prf);
-    assert_ne!(sk_seed, pk_seed);
-    assert_ne!(sk_prf, pk_seed);
-    // FIXME: What is the equivalent of ml_dsa::SiginingKey::<P>::from_seed()?
-    // See https://github.com/RustCrypto/signatures/issues/1526
-    slh_dsa::SigningKey::<Sha2_128f>::slh_keygen_internal(
-        sk_seed.as_bytes(),
-        sk_prf.as_bytes(),
-        pk_seed.as_bytes(),
-    )
+    let seed = secret.derive_sub_secret_384(block_index, CONTEXT_SLH_DSA);
+    slh_dsa::SigningKey::<Sha2_128f>::from_seed(seed.as_bytes().into())
 }
 
 struct KeyPair {
@@ -268,7 +257,7 @@ mod tests {
         assert_eq!(
             Hash::compute(&key0.verifying_key().to_bytes()),
             Hash::from_z32(
-                b"VO5L5DJJUX5IS7PTIPTKJ9CJTQYJP8AMMWU4BK95YCB6TS6PJC5SVTVSNVFQMF8HGRXI4BFK"
+                b"V8F4BLV8AGOISFMKQU6YHWPCK4RLJ48ISBTICITMRWOCGPSX5Z5ZBD4FIROOPDVHYXY44NEV"
             )
             .unwrap()
         );
@@ -277,15 +266,15 @@ mod tests {
         assert_eq!(
             Hash::compute(&key1.verifying_key().to_bytes()),
             Hash::from_z32(
-                b"FMFQUUZI6FD8MFWBUEZX7DD5PMHOQ4MXYGKTBHAUZJGYPVQOXUGSJ7QGOYRJSCLLFAVLFGPO"
+                b"565EMWSMFXWC64XGJWNN44M5PM49DRVBBBUFJN9GUN8W6FWI7XYP4NLRUH55QWPNCGE644XZ"
             )
             .unwrap()
         );
     }
 
     #[test]
-    fn keypair_new() {
-        let secret = Secret::from_bytes([7; SECRET]);
+    fn test_keypair_new() {
+        let secret = Secret::from_bytes([42; SECRET]);
         let pair = KeyPair::new(&secret, 0);
 
         let mut pubkey = [0u8; PUBKEY];
@@ -293,7 +282,7 @@ mod tests {
         assert_eq!(
             Hash::compute(&pubkey),
             Hash::from_z32(
-                b"PZLO5ALCCH6GDV4O5NUZUICSYTKD6Y8T5TST4JIIY4OJX6EOOXV5O5EVLNUFSSB4AJ4BV84M"
+                b"MJAR8KWKNMDF8ZJ89FOO8VWEGVMOS9Q9TNE7QCJ6HQH74Q6LTSW5T74NK9O68R66EGGEA7NO"
             )
             .unwrap()
         );
@@ -305,7 +294,7 @@ mod tests {
         assert_eq!(
             pair.pubkey_hash(),
             Hash::from_z32(
-                b"BNZ7BDXZPZKRXXKZ85CSOU6EPH5TWUQVQ9BIAWQK46ERRBTAH9JGNZCT5BQNTECC6VU9V6LL"
+                b"XIL9AIPXEW8YEJ7BDSARQN4DWOHNRE4FDGKFXM5DTE6JVSL6BTWLGQXRXJNRN8U99NWD7N69"
             )
             .unwrap()
         );

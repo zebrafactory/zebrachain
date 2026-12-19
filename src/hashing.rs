@@ -4,14 +4,13 @@ use blake2::{
     Blake2bMac,
     digest::{
         Mac,
-        consts::{U16, U24, U32, U48},
+        consts::{U24, U32, U48},
     },
 };
 use subtle::{Choice, ConstantTimeEq};
 use zeroize::{Zeroize, ZeroizeOnDrop};
 pub use zf_zebrachaos::{Hash, HexError, Zbase32Error};
 
-type Blake2bMac128 = Blake2bMac<U16>;
 type Blake2bMac192 = Blake2bMac<U24>;
 type Blake2bMac256 = Blake2bMac<U32>;
 type Blake2bMac384 = Blake2bMac<U48>;
@@ -127,11 +126,11 @@ impl Secret {
         SubSecret::from_bytes(output.into_bytes().into())
     }
 
-    /// Derive a 128-bit (16-byte) sub-secret from this secret, the block index, and context bytes.
+    /// Derive a 384-bit (48-byte) sub-secret from this secret, the block index, and context bytes.
     ///
-    /// This is used for the XChaCha20Poly1305 nonce.
-    pub fn derive_sub_secret_128(&self, block_index: u64, context: &[u8; CONTEXT]) -> SubSecret128 {
-        let mut hasher = Blake2bMac128::new_with_salt_and_personal(
+    /// This is used for the SLH-DSA
+    pub fn derive_sub_secret_384(&self, block_index: u64, context: &[u8; CONTEXT]) -> SubSecret384 {
+        let mut hasher = Blake2bMac384::new_with_salt_and_personal(
             Some(self.as_bytes()),
             &block_index.to_le_bytes(),
             &[],
@@ -209,11 +208,6 @@ impl<const N: usize> core::fmt::Debug for SubSecret<N> {
     }
 }
 
-/// A 128-bit (16-byte) derived secret.
-///
-/// This is used for the 3 SLH-DSA 128 seeds.
-pub type SubSecret128 = SubSecret<16>;
-
 /// A 192-bit (24-byte) derived secret.
 ///
 /// This is used for the XChaCha20Poly1305 nonce.
@@ -223,6 +217,11 @@ pub type SubSecret192 = SubSecret<24>;
 ///
 /// This is used for the XChaCha20Poly1305 key, the ed25519 seed, and the ML-DSA seed.
 pub type SubSecret256 = SubSecret<32>;
+
+/// A 384-bit (48-byte) derived secret.
+///
+/// This is used for the SLH-DSA 128 seed.
+pub type SubSecret384 = SubSecret<48>;
 
 #[cfg(test)]
 mod tests {

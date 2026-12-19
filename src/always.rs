@@ -179,15 +179,8 @@ pub(crate) static CONTEXT_ED25519: &[u8; CONTEXT] = &hex!(
 pub(crate) static CONTEXT_ML_DSA: &[u8; CONTEXT] = &hex!(
     "8e0586f64a7d87360bd1898745f9e8e367b9d8b292c717d915f61f9eac1599b117d957dc5458bfb2f4bdfc69fafd1bfe"
 );
-
-pub(crate) static CONTEXT_SLH_DSA_SK_SEED: &[u8; CONTEXT] = &hex!(
-    "a3afa09e82995b1a0bd45f2006e9a01499b9d0e236fecf7433687994e0f5a9742907f76f36ae12189ac4c09b05a2ac56"
-);
-pub(crate) static CONTEXT_SLH_DSA_SK_PRF: &[u8; CONTEXT] = &hex!(
-    "44f0c4e050c18e94ab68e52884ee6e45fb6a571d5e8bfcf75bd9524f9ba2a01e9a0aa77c8c67bdf0561136c82b44f5d3"
-);
-pub(crate) static CONTEXT_SLH_DSA_PK_SEED: &[u8; CONTEXT] = &hex!(
-    "da61705240e025d1a76b7fe7d81f6360d948110dcc2fffd69b9007d166d98db2222930789f3c92882630f0094f8c9928"
+pub(crate) static CONTEXT_SLH_DSA: &[u8; CONTEXT] = &hex!(
+    "3dc9e4c289a43f07b2f429292bebe4025e2f7b95d1b57e9fb9b8fa55b504a9d775846ece0c2921d333702560015d1250"
 );
 
 pub(crate) static CONTEXT_CHAIN_SALT: &[u8; CONTEXT] = &hex!(
