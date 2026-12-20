@@ -21,7 +21,12 @@ fn build_ml_dsa_keypair(secret: &Secret, block_index: u64) -> ml_dsa::SigningKey
 
 fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningKey<Sha2_128f> {
     let seed = secret.derive_sub_secret_384(block_index, CONTEXT_SLH_DSA);
-    slh_dsa::SigningKey::<Sha2_128f>::from_seed(seed.as_bytes().into())
+    //slh_dsa::SigningKey::<Sha2_128f>::from_seed(seed.as_bytes().into())
+    slh_dsa::SigningKey::<Sha2_128f>::slh_keygen_internal(
+        &seed.as_bytes()[0..16],
+        &seed.as_bytes()[16..32],
+        &seed.as_bytes()[32..48],
+    )
 }
 
 struct KeyPair {

@@ -405,7 +405,7 @@ impl ChainStore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testhelpers::{BitFlipper, random_hash, random_payload};
+    use crate::testhelpers::{random_hash, random_payload};
     use crate::{BlockError, Hash, MutBlock, Seed, sign_block};
     use tempfile;
 
