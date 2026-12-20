@@ -643,8 +643,9 @@ dependencies = [
 
 [[package]]
 name = "zf-zebrachaos"
-version = "0.0.1"
-source = "git+https://github.com/zebrafactory/zebrachaos.git?branch=main#bc13703fdc09a33ba029a7f636151f392ea8f6e5"
+version = "0.1.0-rc.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b10b0bd5c4f5447cf14aacc45dd5874d6f556d1985dbe4f4d7982e9bc2a50f41"
 dependencies = [
  "arrayvec",
  "blake2",
