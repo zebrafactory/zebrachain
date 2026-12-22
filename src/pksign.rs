@@ -6,8 +6,10 @@ use ml_dsa::{
     MlDsa44, SigningKey,
     signature::{Keypair, Signer},
 };
-use slh_dsa::{self, Sha2_128f};
 use zeroize::Zeroize;
+
+#[cfg(feature = "slh_dsa")]
+use slh_dsa::{self, Sha2_128f};
 
 fn build_ed25519_keypair(secret: &Secret, block_index: u64) -> ed25519_dalek::SigningKey {
     let seed = secret.derive_sub_secret_256(block_index, CONTEXT_ED25519);
@@ -19,6 +21,7 @@ fn build_ml_dsa_keypair(secret: &Secret, block_index: u64) -> ml_dsa::SigningKey
     SigningKey::<MlDsa44>::from_seed(seed.as_bytes().into())
 }
 
+#[cfg(feature = "slh_dsa")]
 fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningKey<Sha2_128f> {
     let seed = secret.derive_sub_secret_384(block_index, CONTEXT_SLH_DSA);
     //slh_dsa::SigningKey::<Sha2_128f>::from_seed(seed.as_bytes().into())
@@ -32,6 +35,8 @@ fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningK
 struct KeyPair {
     ed25519: ed25519_dalek::SigningKey,
     mldsa: ml_dsa::SigningKey<MlDsa44>,
+
+    #[cfg(feature = "slh_dsa")]
     slh_dsa: slh_dsa::SigningKey<Sha2_128f>,
 }
 
@@ -49,6 +54,7 @@ impl KeyPair {
         Self {
             ed25519: build_ed25519_keypair(secret, block_index),
             mldsa: build_ml_dsa_keypair(secret, block_index),
+            #[cfg(feature = "slh_dsa")]
             slh_dsa: build_slh_dsa_keypair(secret, block_index),
         }
     }
@@ -58,6 +64,8 @@ impl KeyPair {
         assert_eq!(dst.len(), PUBKEY);
         dst[PUB_ED25519_RANGE].copy_from_slice(self.ed25519.verifying_key().as_bytes());
         dst[PUB_ML_DSA_RANGE].copy_from_slice(self.mldsa.verifying_key().encode().as_slice());
+
+        #[cfg(feature = "slh_dsa")]
         dst[PUB_SLH_DSA_RANGE].copy_from_slice(&self.slh_dsa.verifying_key().to_bytes());
     }
 
@@ -92,11 +100,14 @@ impl KeyPair {
             .unwrap();
         block.as_mut_signature()[SIG_ML_DSA_RANGE].copy_from_slice(sig.encode().as_slice());
 
-        let sig = self
-            .slh_dsa
-            .try_sign_with_context(block.as_signable3(), SIGNING_CTX_SLH_DSA, None)
-            .unwrap();
-        block.as_mut_signature()[SIG_SLH_DSA_RANGE].copy_from_slice(sig.to_bytes().as_slice());
+        #[cfg(feature = "slh_dsa")]
+        {
+            let sig = self
+                .slh_dsa
+                .try_sign_with_context(block.as_signable3(), SIGNING_CTX_SLH_DSA, None)
+                .unwrap();
+            block.as_mut_signature()[SIG_SLH_DSA_RANGE].copy_from_slice(sig.to_bytes().as_slice());
+        }
     }
 }
 
@@ -131,6 +142,7 @@ impl<'a> Hybrid<'a> {
         Self { block }
     }
 
+    #[cfg(feature = "slh_dsa")]
     fn as_pub_slhdsa(&self) -> &[u8] {
         &self.block.as_pubkey()[PUB_SLH_DSA_RANGE]
     }
@@ -143,6 +155,7 @@ impl<'a> Hybrid<'a> {
         &self.block.as_pubkey()[PUB_ED25519_RANGE]
     }
 
+    #[cfg(feature = "slh_dsa")]
     fn as_sig_slhdsa(&self) -> &[u8] {
         &self.block.as_signature()[SIG_SLH_DSA_RANGE]
     }
@@ -155,6 +168,7 @@ impl<'a> Hybrid<'a> {
         &self.block.as_signature()[SIG_ED25519_RANGE]
     }
 
+    #[cfg(feature = "slh_dsa")]
     fn verify_slhdsa(&self) -> bool {
         let pubkey = slh_dsa::VerifyingKey::<Sha2_128f>::try_from(self.as_pub_slhdsa()).unwrap();
         let sig = slh_dsa::Signature::<Sha2_128f>::try_from(self.as_sig_slhdsa()).unwrap();
@@ -194,6 +208,12 @@ impl<'a> Hybrid<'a> {
         }
     }
 
+    #[cfg(not(feature = "slh_dsa"))]
+    fn verify(&self) -> bool {
+        self.verify_ed25519() && self.verify_mldsa()
+    }
+
+    #[cfg(feature = "slh_dsa")]
     fn verify(&self) -> bool {
         self.verify_ed25519() && self.verify_mldsa() && self.verify_slhdsa()
     }
@@ -255,6 +275,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "slh_dsa")]
     fn test_build_slh_dsa_keypair() {
         let secret = Secret::from_bytes([69; SECRET]);
 
@@ -284,18 +305,30 @@ mod tests {
 
         let mut pubkey = [0u8; PUBKEY];
         pair.write_pubkey(&mut pubkey);
-        assert_eq!(
-            Hash::compute(&pubkey),
-            Hash::from_z32(
-                b"MJAR8KWKNMDF8ZJ89FOO8VWEGVMOS9Q9TNE7QCJ6HQH74Q6LTSW5T74NK9O68R66EGGEA7NO"
-            )
-            .unwrap()
-        );
+
+        #[cfg(not(feature = "slh_dsa"))]
+        let z32 = b"QPFPESMUZSXJBXL7CQHZQBJA7YPS96GNHRKHPSWGRXSQKKX8C8ICUW7T7GERLDD75AZF6TBZ";
+
+        #[cfg(feature = "slh_dsa")]
+        let z32 = b"MJAR8KWKNMDF8ZJ89FOO8VWEGVMOS9Q9TNE7QCJ6HQH74Q6LTSW5T74NK9O68R66EGGEA7NO";
+
+        assert_eq!(Hash::compute(&pubkey), Hash::from_z32(z32).unwrap());
     }
 
     #[test]
     fn test_keypair_pubkey_hash() {
         let pair = KeyPair::new(&Secret::from_bytes([69; SECRET]), 0);
+
+        #[cfg(not(feature = "slh_dsa"))]
+        assert_eq!(
+            pair.pubkey_hash(),
+            Hash::from_z32(
+                b"NC6KJX8GHPTH8F47DE6ICK9A4BR4N5RMVBAFZCAVINXCWF4GCIM47D8IMNFBRA5Z4IIRLU8B"
+            )
+            .unwrap()
+        );
+
+        #[cfg(feature = "slh_dsa")]
         assert_eq!(
             pair.pubkey_hash(),
             Hash::from_z32(

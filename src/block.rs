@@ -213,6 +213,7 @@ impl<'a> Block<'a> {
     }
 
     /// Bytes over which the ml-dsa signature is computed (includes ed25519 signature).
+    #[cfg(feature = "slh_dsa")]
     pub(crate) fn as_signable3(&self) -> &[u8] {
         &self.buf[SIGNABLE3_RANGE]
     }
@@ -331,12 +332,13 @@ impl<'a> MutBlock<'a> {
         &self.buf[SIGNABLE_RANGE]
     }
 
-    /// Bytes over which the ml-dsa signature is computed (includes ed25519 signature).
+    /// Bytes over which the ML-DSA signature is computed (includes ed25519 signature).
     pub(crate) fn as_signable2(&self) -> &[u8] {
         &self.buf[SIGNABLE2_RANGE]
     }
 
-    /// Bytes over which the slh-dsa signature is computed (includes ed25519 signature).
+    /// Bytes over which the SLH-DSA signature is computed (includes ML-DSA and ed25519 signatures).
+    #[cfg(feature = "slh_dsa")]
     pub(crate) fn as_signable3(&self) -> &[u8] {
         &self.buf[SIGNABLE3_RANGE]
     }
@@ -553,7 +555,24 @@ mod tests {
     }
 
     #[test]
+    #[should_panic(expected = "Need a 4069 byte slice; got 4068 bytes")]
+    #[cfg(not(feature = "slh_dsa"))]
+    fn test_block_new_short_panic() {
+        let buf: Vec<u8> = vec![0; BLOCK - 1];
+        let _block = Block::new(&buf);
+    }
+
+    #[test]
+    #[should_panic(expected = "Need a 4069 byte slice; got 4070 bytes")]
+    #[cfg(not(feature = "slh_dsa"))]
+    fn test_block_new_long_panic() {
+        let buf: Vec<u8> = vec![0; BLOCK + 1];
+        let _block = Block::new(&buf);
+    }
+
+    #[test]
     #[should_panic(expected = "Need a 21189 byte slice; got 21188 bytes")]
+    #[cfg(feature = "slh_dsa")]
     fn test_block_new_short_panic() {
         let buf: Vec<u8> = vec![0; BLOCK - 1];
         let _block = Block::new(&buf);
@@ -561,6 +580,7 @@ mod tests {
 
     #[test]
     #[should_panic(expected = "Need a 21189 byte slice; got 21190 bytes")]
+    #[cfg(feature = "slh_dsa")]
     fn test_block_new_long_panic() {
         let buf: Vec<u8> = vec![0; BLOCK + 1];
         let _block = Block::new(&buf);
@@ -883,6 +903,17 @@ mod tests {
         let buf = new_dummy_block();
         let block = Block::new(&buf);
         let hash = block.compute_hash();
+
+        #[cfg(not(feature = "slh_dsa"))]
+        assert_eq!(
+            hash,
+            Hash::from_z32(
+                b"SQMWY5GAAQPOYM6KLCVK8TTNUJRJXRTQKCF7Z4Y7KQ66I6IVQW6MFEWKTFAR6DGEKVHWY5FQ"
+            )
+            .unwrap()
+        );
+
+        #[cfg(feature = "slh_dsa")]
         assert_eq!(
             hash,
             Hash::from_z32(
@@ -912,6 +943,17 @@ mod tests {
         let mut buf = [27; BLOCK];
         let payload = Payload::new(0, Hash::from_bytes([42; DIGEST]));
         MutBlock::new(&mut buf, &payload);
+
+        #[cfg(not(feature = "slh_dsa"))]
+        assert_eq!(
+            Hash::compute(&buf),
+            Hash::from_z32(
+                b"JDJCS4R469NXAVVV8EPDPAFUL4RUBZ754YQH4K4G9MMNNJG49QM9FK94JQADHWF9PXGDCFC8"
+            )
+            .unwrap()
+        );
+
+        #[cfg(feature = "slh_dsa")]
         assert_eq!(
             Hash::compute(&buf),
             Hash::from_z32(

@@ -42,7 +42,9 @@ pub(crate) const SIG_ML_DSA: usize = 2420;
 //pub(crate) const SIG_ML_DSA: usize = 4627;
 
 // SLH-DSA 128f (Sha2 and Shake)
+#[cfg(feature = "slh_dsa")]
 pub(crate) const PUB_SLH_DSA: usize = 32;
+#[cfg(feature = "slh_dsa")]
 pub(crate) const SIG_SLH_DSA: usize = 17088;
 
 // SLH-DSA 192f (Sha2 and Shake)
@@ -50,16 +52,30 @@ pub(crate) const SIG_SLH_DSA: usize = 17088;
 //pub(crate) const SIG_SLH_DSA: usize = 35664;
 
 // PUB_SLH_DSA || PUB_ML_DSA || PUB_ED25519
+#[cfg(feature = "slh_dsa")]
 pub(crate) const PUB_SLH_DSA_RANGE: Range<usize> = 0..PUB_SLH_DSA;
+
+#[cfg(not(feature = "slh_dsa"))]
+pub(crate) const PUB_ML_DSA_RANGE: Range<usize> = 0..PUB_ML_DSA;
+
+#[cfg(feature = "slh_dsa")]
 pub(crate) const PUB_ML_DSA_RANGE: Range<usize> =
     PUB_SLH_DSA_RANGE.end..PUB_SLH_DSA_RANGE.end + PUB_ML_DSA;
+
 pub(crate) const PUB_ED25519_RANGE: Range<usize> =
     PUB_ML_DSA_RANGE.end..PUB_ML_DSA_RANGE.end + PUB_ED25519;
 
 // SIG_SLH_DSA || SIG_ML_DSA || SIG_ED25519
+#[cfg(feature = "slh_dsa")]
 pub(crate) const SIG_SLH_DSA_RANGE: Range<usize> = 0..SIG_SLH_DSA;
+
+#[cfg(not(feature = "slh_dsa"))]
+pub(crate) const SIG_ML_DSA_RANGE: Range<usize> = 0..SIG_ML_DSA;
+
+#[cfg(feature = "slh_dsa")]
 pub(crate) const SIG_ML_DSA_RANGE: Range<usize> =
     SIG_SLH_DSA_RANGE.end..SIG_SLH_DSA_RANGE.end + SIG_ML_DSA;
+
 pub(crate) const SIG_ED25519_RANGE: Range<usize> =
     SIG_ML_DSA_RANGE.end..SIG_ML_DSA_RANGE.end + SIG_ED25519;
 
@@ -70,7 +86,15 @@ pub const SECRET: usize = 48;
 pub const CONTEXT: usize = 48;
 
 pub(crate) const SEED: usize = 2 * SECRET;
+
+#[cfg(not(feature = "slh_dsa"))]
+pub(crate) const SIGNATURE: usize = SIG_ED25519 + SIG_ML_DSA;
+#[cfg(not(feature = "slh_dsa"))]
+pub(crate) const PUBKEY: usize = PUB_ED25519 + PUB_ML_DSA;
+
+#[cfg(feature = "slh_dsa")]
 pub(crate) const SIGNATURE: usize = SIG_ED25519 + SIG_ML_DSA + SIG_SLH_DSA;
+#[cfg(feature = "slh_dsa")]
 pub(crate) const PUBKEY: usize = PUB_ED25519 + PUB_ML_DSA + PUB_SLH_DSA;
 
 pub(crate) const INDEX: usize = 8;
@@ -85,6 +109,8 @@ pub const BLOCK: usize = (4 * DIGEST) + SIGNATURE + PUBKEY + PAYLOAD + INDEX;
 pub(crate) const HASHABLE_RANGE: Range<usize> = DIGEST..BLOCK;
 pub(crate) const SIGNABLE_RANGE: Range<usize> = DIGEST + SIGNATURE..BLOCK;
 pub(crate) const SIGNABLE2_RANGE: Range<usize> = SIGNABLE_RANGE.start - SIG_ED25519..BLOCK;
+
+#[cfg(feature = "slh_dsa")]
 pub(crate) const SIGNABLE3_RANGE: Range<usize> = SIGNABLE2_RANGE.start - SIG_ML_DSA..BLOCK;
 
 const WIRE: [usize; 8] = [
@@ -179,6 +205,8 @@ pub(crate) static CONTEXT_ED25519: &[u8; CONTEXT] = &hex!(
 pub(crate) static CONTEXT_ML_DSA: &[u8; CONTEXT] = &hex!(
     "8e0586f64a7d87360bd1898745f9e8e367b9d8b292c717d915f61f9eac1599b117d957dc5458bfb2f4bdfc69fafd1bfe"
 );
+
+#[cfg(feature = "slh_dsa")]
 pub(crate) static CONTEXT_SLH_DSA: &[u8; CONTEXT] = &hex!(
     "3dc9e4c289a43f07b2f429292bebe4025e2f7b95d1b57e9fb9b8fa55b504a9d775846ece0c2921d333702560015d1250"
 );
@@ -195,6 +223,8 @@ pub(crate) static CONTEXT_BLOCK_NONCE: &[u8; CONTEXT] = &hex!(
 
 pub(crate) static SIGNING_CTX_ML_DSA: &[u8; 32] =
     &hex!("270973c068ca5b0188c0e0b89f286d1a8c6a3b3c176aa07b3ae3a519fd65032f");
+
+#[cfg(feature = "slh_dsa")]
 pub(crate) static SIGNING_CTX_SLH_DSA: &[u8; 32] =
     &hex!("b71cd1500453530f76d0a4e47863c69bb4842a42ba088532d58d11c149489853");
 
@@ -213,6 +243,31 @@ mod tests {
     use super::*;
 
     #[test]
+    #[cfg(not(feature = "slh_dsa"))]
+    fn test_ranges() {
+        assert_eq!(HASHABLE_RANGE, 45..4069);
+        assert_eq!(SIGNABLE_RANGE, 2529..4069);
+        assert_eq!(SIGNABLE2_RANGE, 2465..4069);
+
+        assert_eq!(HASH_RANGE, 0..45);
+
+        assert_eq!(SIGNATURE_RANGE, 45..2529);
+        assert_eq!(PUBKEY_RANGE, 2529..3873);
+        assert_eq!(NEXT_PUBKEY_HASH_RANGE, 3873..3918);
+
+        assert_eq!(PAYLOAD_RANGE, 3918..3971);
+
+        assert_eq!(INDEX_RANGE, 3971..3979);
+        assert_eq!(CHAIN_HASH_RANGE, 3979..4024);
+        assert_eq!(PREVIOUS_HASH_RANGE, 4024..4069);
+
+        assert_eq!(HASHABLE_RANGE.end, BLOCK);
+        assert_eq!(SIGNABLE_RANGE.end, BLOCK);
+        assert_eq!(PREVIOUS_HASH_RANGE.end, BLOCK);
+    }
+
+    #[test]
+    #[cfg(feature = "slh_dsa")]
     fn test_ranges() {
         assert_eq!(HASHABLE_RANGE, 45..21189);
         assert_eq!(SIGNABLE_RANGE, 19617..21189);
