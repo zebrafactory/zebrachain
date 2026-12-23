@@ -56,7 +56,8 @@ minimizing the problem of whether there was high enough quality entropy when the
 * Quantum safe. ZebraChain uses the
 [FIPS 204 ML-DSA](https://csrc.nist.gov/pubs/fips/204/final) quantum secure algorithm in a hybrid
 construction with the classically secure [ed25519](https://ed25519.cr.yp.to/) algorithm (as
-recommended by the ML-DSA authors).
+recommended by the ML-DSA authors). Optionally, Zebrachain can do 3-way hyrbrid signing with SLH-DSA,
+ML-DSA, and ed25519.
 
 ## 🦀 Dependencies of Interest
 
@@ -64,7 +65,8 @@ ZebraChain is built on existing implementations of established cryptographic pri
 
 These key crates are used:
 
-* [ed25519-dalek](https://crates.io/crates/ed25519-dalek) and [ml-dsa](https://crates.io/crates/ml-dsa) for hybrid signing.
+* [ed25519-dalek](https://crates.io/crates/ed25519-dalek), [ml-dsa](https://crates.io/crates/ml-dsa), and
+(optionall) [slh-dsa](https://crates.io/crates/slh-dsa) for hybrid signing.
 
 * [blake2](https://crates.io/crates/blake2) for hashing and KDF.
 

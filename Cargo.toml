@@ -1,9 +1,9 @@
 [package]
 name = "zf-zebrachain"
-version = "0.0.17"
+version = "0.1.0-rc.0"
 description = """
-🦓 🔗 ZebraChain is a logged, quantum safe signing protocol designed to replace the long lived
-asymmetric key pairs used to sign software releases (and to sign other super important stuff).
+🦓 🔗 ZebraChain is a logged, quantum safe signing protocol that does automatic key rotation
+at every signature.
 """
 authors = ["Jason Gerard DeRose <jasonderose@gmail.com>"]
 license = "MIT OR Apache-2.0"
@@ -23,14 +23,14 @@ getrandom = "0.4.4"
 hex-literal = "1.1.0"
 ml-dsa = { version = "0.1.3", default-features = false, features = ["zeroize"]}
 subtle = "2.6.1"
-zeroize = { version = "1.9.1", features = ["derive", "zeroize_derive"] }
+zeroize = { version = "1.9.2", features = ["derive", "zeroize_derive"] }
 zf-zebrachaos = { version = "=0.1.0-rc.0" }
 
 # Optional dependencies
 slh-dsa = { version = "0.2.0", default-features = false, features = ["zeroize"], optional = true }
 
 [dev-dependencies]
-tempfile = "3.23.0"
+tempfile = "3.27.0"
 
 [features]
 slh_dsa = ["dep:slh-dsa"]

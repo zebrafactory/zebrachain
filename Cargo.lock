@@ -640,7 +640,7 @@ dependencies = [
 
 [[package]]
 name = "zf-zebrachain"
-version = "0.0.17"
+version = "0.1.0-rc.0"
 dependencies = [
  "argon2",
  "blake2",
