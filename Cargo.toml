@@ -1,6 +1,6 @@
 [package]
 name = "zf-zebrachain"
-version = "0.1.0-rc.0"
+version = "0.1.0"
 description = """
 🦓 🔗 ZebraChain is a logged, quantum safe signing protocol that does automatic key rotation
 at every signature.
@@ -12,7 +12,7 @@ repository = "https://github.com/zebrafactory/zebrachain"
 keywords = ["pqc", "awesomeness"]
 categories = ["cryptography"]
 edition = "2024"
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 
 [dependencies]
 argon2 = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"] }
@@ -24,7 +24,7 @@ hex-literal = "1.1.0"
 ml-dsa = { version = "0.1.3", default-features = false, features = ["zeroize"]}
 subtle = "2.6.1"
 zeroize = { version = "1.9.2", features = ["derive", "zeroize_derive"] }
-zf-zebrachaos = { version = "=0.1.0-rc.0" }
+zf-zebrachaos = { version = "0.1.0" }
 
 # Optional dependencies
 slh-dsa = { version = "0.2.0", default-features = false, features = ["zeroize"], optional = true }
