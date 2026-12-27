@@ -170,16 +170,6 @@ impl<'a> Hybrid<'a> {
         pubkey
             .try_verify_with_context(self.block.as_signable3(), SIGNING_CTX_SLH_DSA, &sig)
             .is_ok()
-        /*
-        let pubenc = ml_dsa::EncodedVerifyingKey::<MlDsa44>::try_from(self.as_pub_mldsa()).unwrap();
-        let pubkey = ml_dsa::VerifyingKey::<MlDsa44>::decode(&pubenc);
-        let sigenc = ml_dsa::EncodedSignature::<MlDsa44>::try_from(self.as_sig_mldsa()).unwrap();
-        if let Some(sig) = ml_dsa::Signature::<MlDsa44>::decode(&sigenc) {
-            pubkey.verify_with_context(self.block.as_signable2(), SIGNING_CTX_ML_DSA, &sig)
-        } else {
-            false
-        }
-        */
     }
 
     fn verify_mldsa(&self) -> bool {
