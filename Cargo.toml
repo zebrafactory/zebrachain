@@ -14,6 +14,10 @@ categories = ["cryptography"]
 edition = "2024"
 rust-version = "1.101.0"
 
+[patch.crates-io]
+# Use the shared primitives until a release containing them is available.
+module-lattice = { git = "https://github.com/RustCrypto/KEMs", rev = "fd2225058d7e39056f8efb28d664155eb7b05f0f" }
+
 [dependencies]
 argon2 = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"] }
 blake2 = "0.11.0"
@@ -21,13 +25,13 @@ chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["
 ed25519-dalek = "3.0.0"
 getrandom = "0.4.4"
 hex-literal = "1.1.0"
-ml-dsa = { version = "0.1.3", default-features = false, features = ["zeroize"], git = "https://github.com/RustCrypto/signatures.git", rev = "96b8d0a38fcb6d13c0b63ef3cd167be4c57b35e9" }
+ml-dsa = { version = "0.1.3", default-features = false, features = ["zeroize"], git = "https://github.com/RustCrypto/signatures.git", branch = "master" }
 subtle = "2.6.1"
 zeroize = { version = "1.9.2", features = ["derive", "zeroize_derive"] }
 zf-zebrachaos = { version = "0.1.0" }
 
 # Optional dependencies
-slh-dsa = { version = "0.2.0", default-features = false, features = ["zeroize"], optional = true, git = "https://github.com/RustCrypto/signatures.git", rev = "96b8d0a38fcb6d13c0b63ef3cd167be4c57b35e9" }
+slh-dsa = { version = "0.2.0", default-features = false, features = ["zeroize"], optional = true, git = "https://github.com/RustCrypto/signatures.git", branch = "master" }
 
 [dev-dependencies]
 tempfile = "3.27.0"
