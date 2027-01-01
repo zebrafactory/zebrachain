@@ -29,7 +29,7 @@ fn build_slh_dsa_keypair(secret: &Secret, block_index: u64) -> slh_dsa::SigningK
 
 struct KeyPair {
     ed25519: ed25519_dalek::SigningKey,
-    mldsa: ml_dsa::SigningKey<MlDsa44>,
+    ml_dsa: ml_dsa::SigningKey<MlDsa44>,
 
     #[cfg(feature = "slh_dsa")]
     slh_dsa: slh_dsa::SigningKey<Sha2_128f>,
@@ -48,7 +48,7 @@ impl KeyPair {
         // ever".
         Self {
             ed25519: build_ed25519_keypair(secret, block_index),
-            mldsa: build_ml_dsa_keypair(secret, block_index),
+            ml_dsa: build_ml_dsa_keypair(secret, block_index),
             #[cfg(feature = "slh_dsa")]
             slh_dsa: build_slh_dsa_keypair(secret, block_index),
         }
@@ -58,7 +58,7 @@ impl KeyPair {
     fn write_pubkey(&self, dst: &mut [u8]) {
         assert_eq!(dst.len(), PUBKEY);
         dst[PUB_ED25519_RANGE].copy_from_slice(self.ed25519.verifying_key().as_bytes());
-        dst[PUB_ML_DSA_RANGE].copy_from_slice(self.mldsa.verifying_key().encode().as_slice());
+        dst[PUB_ML_DSA_RANGE].copy_from_slice(self.ml_dsa.verifying_key().encode().as_slice());
 
         #[cfg(feature = "slh_dsa")]
         dst[PUB_SLH_DSA_RANGE].copy_from_slice(&self.slh_dsa.verifying_key().to_bytes());
@@ -83,18 +83,19 @@ impl KeyPair {
         self.write_pubkey(block.as_mut_pubkey());
 
         // Compute ed25519 signature. Then write it to the buffer because ML-DSA signs the
-        // the ed25519 signature plus the rest of the block (SIGNABLE2_RANGE):
+        // the ed25519 signature plus the rest of the block (SIGNABLE2_RANGE).
         let sig = self.ed25519.sign(block.as_signable());
         block.as_mut_signature()[SIG_ED25519_RANGE].copy_from_slice(&sig.to_bytes());
 
-        // Compute ML-DSA signature over SIGNABLE2_RANGE, then write it to the buffer:
+        // Compute ML-DSA signature over SIGNABLE2_RANGE, then write it to the buffer.
         let sig = self
-            .mldsa
+            .ml_dsa
             .expanded_key()
             .sign_deterministic(block.as_signable2(), SIGNING_CTX_ML_DSA)
             .unwrap();
         block.as_mut_signature()[SIG_ML_DSA_RANGE].copy_from_slice(sig.encode().as_slice());
 
+        // Compute SLH-DSA signature over SIGNABLE3_RANGE, then write to buffer.
         #[cfg(feature = "slh_dsa")]
         {
             let sig = self
@@ -287,7 +288,6 @@ mod tests {
     fn test_keypair_new() {
         let secret = Secret::from_bytes([42; SECRET]);
         let pair = KeyPair::new(&secret, 0);
-
         let mut pubkey = [0u8; PUBKEY];
         pair.write_pubkey(&mut pubkey);
 
@@ -302,24 +302,13 @@ mod tests {
 
     #[test]
     fn test_keypair_pubkey_hash() {
-        let pair = KeyPair::new(&Secret::from_bytes([69; SECRET]), 0);
-
         #[cfg(not(feature = "slh_dsa"))]
-        assert_eq!(
-            pair.pubkey_hash(),
-            Hash::from_z32(
-                b"NC6KJX8GHPTH8F47DE6ICK9A4BR4N5RMVBAFZCAVINXCWF4GCIM47D8IMNFBRA5Z4IIRLU8B"
-            )
-            .unwrap()
-        );
+        let z32 = b"NC6KJX8GHPTH8F47DE6ICK9A4BR4N5RMVBAFZCAVINXCWF4GCIM47D8IMNFBRA5Z4IIRLU8B";
 
         #[cfg(feature = "slh_dsa")]
-        assert_eq!(
-            pair.pubkey_hash(),
-            Hash::from_z32(
-                b"XIL9AIPXEW8YEJ7BDSARQN4DWOHNRE4FDGKFXM5DTE6JVSL6BTWLGQXRXJNRN8U99NWD7N69"
-            )
-            .unwrap()
-        );
+        let z32 = b"XIL9AIPXEW8YEJ7BDSARQN4DWOHNRE4FDGKFXM5DTE6JVSL6BTWLGQXRXJNRN8U99NWD7N69";
+
+        let pair = KeyPair::new(&Secret::from_bytes([69; SECRET]), 0);
+        assert_eq!(pair.pubkey_hash(), Hash::from_z32(z32).unwrap());
     }
 }

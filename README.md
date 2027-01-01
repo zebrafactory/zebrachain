@@ -12,20 +12,17 @@ other super important stuff).
 
 In short, ZebraChain:
 
-* Logs each signature in a block chain
+* Logs each signature in a Merkle chain
 
-* Is quantum secure because it uses ML-DSA + ed25519 in a hybrid signing construction
+* Is quantum secure because it uses ML-DSA + ed25519 in a hybrid signing construction (and, optionally,
+uses SLH-DSA + ML-DSA + ed25519 in a 3-way hybrid signing contruction)
 
 * Changes the keypairs at every signature by including the public key used to sign the current
 block and the hash of the public key that will be used to sign the next block
 
-The 0.0.x releases make no API commitments, nor any commits to the protocol.
-
-However, the dust is settling quickly and it's a perfect time to jump in and start building
-experimental applications on top of ZebraChain! If you are interested, please jump in and help!
-Feedback and pull requests welcome!
-
 See the [Quickstart](https://docs.rs/zf-zebrachain/latest/zf_zebrachain/#-quickstart) for an overview of the API.
+
+The protocol is not yet stable and will likely still undergo breaking changes.
 
 In combination with [ZebraChaos](https://github.com/zebrafactory/zebrachaos), ZebraChain aims to improve the supply
 chain security of software build and delivery systems.
@@ -40,13 +37,13 @@ finalized protocol.
 Consider the GPG key used to sign updates for your favorite Linux distribution.  You could replace
 it with a ZebraChain, gaining some important benefits over the GPG key:
 
-* Each signature is a new block in a blockchain, with a back-reference (the hash of the previous
-block).  This creates a robust, publicly verifiable log of every signature that has be made using a
+* Each signature is a new block in a blockchain, with a back-reference to the hash of the previous
+block.  This creates a robust, publicly verifiable log of every signature that has be made using a
 specific ZebraChain.
 
 * A given asymmetric key pair is only used *once!* Each block contains the signature, the
-corresponding public key used to sign the block, and a *forward-reference* (the *hash* of the
-corresponding public key that will be used to sign the *next* block).
+corresponding public key used to sign the block, and a *forward-reference* to the *hash* of the
+corresponding public key that will be used to sign the *next* block.
 
 * Entropy accumulation throughout the lifetime of a ZebraChain. At each signature, a new call to
 `getrandom()` is made. This new entropy is securely mixed with the current seed (using a keyed
@@ -55,9 +52,8 @@ minimizing the problem of whether there was high enough quality entropy when the
 
 * Quantum safe. ZebraChain uses the
 [FIPS 204 ML-DSA](https://csrc.nist.gov/pubs/fips/204/final) quantum secure algorithm in a hybrid
-construction with the classically secure [ed25519](https://ed25519.cr.yp.to/) algorithm (as
-recommended by the ML-DSA authors). Optionally, Zebrachain can do 3-way hyrbrid signing with SLH-DSA,
-ML-DSA, and ed25519.
+construction with the classically secure [ed25519](https://ed25519.cr.yp.to/) algorithm. Optionally,
+Zebrachain can do 3-way hyrbrid signing with SLH-DSA, ML-DSA, and ed25519.
 
 ## 🦀 Dependencies of Interest
 
@@ -66,7 +62,7 @@ ZebraChain is built on existing implementations of established cryptographic pri
 These key crates are used:
 
 * [ed25519-dalek](https://crates.io/crates/ed25519-dalek), [ml-dsa](https://crates.io/crates/ml-dsa), and
-(optionall) [slh-dsa](https://crates.io/crates/slh-dsa) for hybrid signing.
+(optionally) [slh-dsa](https://crates.io/crates/slh-dsa) for hybrid signing.
 
 * [blake2](https://crates.io/crates/blake2) for hashing and KDF.
 
